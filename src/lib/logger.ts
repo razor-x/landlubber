@@ -7,6 +7,6 @@ export interface LoggerContext {
 }
 
 export const createLogger: MiddlewareFunction = (argv) => {
-  const stream = pinoPretty.default()
+  const stream = pinoPretty()
   argv['logger'] = pino(stream)
 }

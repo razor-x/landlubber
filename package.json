@@ -83,9 +83,9 @@
   },
   "dependencies": {
     "@types/yargs": "^17.0.20",
-    "pino": "^8.8.0",
-    "pino-pretty": "^9.1.1",
-    "yargs": "^17.6.2"
+    "pino": "^10.4.0",
+    "pino-pretty": "^13.2.0",
+    "yargs": "^18.2.1"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
