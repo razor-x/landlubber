@@ -1,6 +1,6 @@
 import type { CommandModule as YargsCommandModule } from 'yargs'
 
-import type { DefaultContext } from 'lib/context.js'
+import type { DefaultContext } from './context.ts'
 
 export type CommandModule<Context> = Omit<YargsCommandModule, 'handler'> & {
   handler: Handler<any, Context>
@@ -13,7 +13,7 @@ export type Deprecated = YargsCommandModule['deprecated']
 export type Describe = YargsCommandModule['describe']
 
 export type Handler<Options = EmptyOptions, Context = DefaultContext> = (
-  args: Context & Options
+  args: Context & Options,
 ) => void | Promise<void>
 
 export type EmptyOptions = Record<string, never>

@@ -13,23 +13,23 @@ export const describe: Describe = 'Go on an adventure!'
 export const builder: Builder = {
   adventurer: {
     type: 'string',
-    default: 'Finn'
+    default: 'Finn',
   },
   age: {
     type: 'number',
-    default: 12
+    default: 12,
   },
   minLevel: {
     type: 'number',
-    default: 3
-  }
+    default: 3,
+  },
 }
 
 export const handler: Handler<Options> = async ({
   adventurer,
   age,
   minLevel,
-  logger
+  logger,
 }) => {
   logger.info({ adventurer, age }, 'Ready for adventure!')
 

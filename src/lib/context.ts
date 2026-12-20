@@ -1,4 +1,4 @@
-import { createLogger, type LoggerContext } from 'lib/logger.js'
+import { createLogger, type LoggerContext } from './logger.ts'
 
 export type DefaultContext = LoggerContext
 

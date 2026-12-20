@@ -50,8 +50,8 @@ export const builder: Builder = {
   name: {
     type: 'string',
     default: 'landlubber',
-    describe: 'Who to greet'
-  }
+    describe: 'Who to greet',
+  },
 }
 
 export const handler: Handler<Options> = async ({ name, logger }) => {
@@ -86,8 +86,8 @@ export const builder = {
   name: {
     type: 'string',
     default: 'landlubber',
-    describe: 'Who to greet'
-  }
+    describe: 'Who to greet',
+  },
 }
 
 export const handler = async ({ name, logger }) => {

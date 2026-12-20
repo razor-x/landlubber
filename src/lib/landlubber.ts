@@ -2,11 +2,11 @@ import { argv as defaultArgv } from 'node:process'
 
 import yargs, {
   type Argv,
-  type MiddlewareFunction as YargsMiddlewareFunction
+  type MiddlewareFunction as YargsMiddlewareFunction,
 } from 'yargs'
 
-import type { CommandModule } from 'lib/command-module.js'
-import { type DefaultContext, defaultMiddleware } from 'lib/context.js'
+import type { CommandModule } from './command-module.ts'
+import { type DefaultContext, defaultMiddleware } from './context.ts'
 
 export type MiddlewareFunction = YargsMiddlewareFunction
 
@@ -17,7 +17,10 @@ export interface LandlubberOptions {
 
 export const landlubber = <Context = DefaultContext>(
   commands: Array<CommandModule<Context>> = [],
-  { middleware = defaultMiddleware, argv = defaultArgv }: LandlubberOptions = {}
+  {
+    middleware = defaultMiddleware,
+    argv = defaultArgv,
+  }: LandlubberOptions = {},
 ): Argv => {
   const builder = yargs(argv.slice(2)).middleware(middleware)
 
