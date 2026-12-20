@@ -1,8 +1,8 @@
-import type { ExecutionContext } from 'ava'
+import type { TestContext as NodeTestContext } from 'node:test'
 
 import type { DefaultContext } from 'landlubber'
 
 export type TestContext = DefaultContext & {
-  t: ExecutionContext
+  t: NodeTestContext
   assertion?: (context: Partial<DefaultContext>) => void | Promise<void>
 }

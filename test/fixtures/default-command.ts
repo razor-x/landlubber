@@ -10,8 +10,8 @@ export const describe: Describe = 'Command to test default context'
 
 export const builder: Builder = {
   input: {
-    type: 'string'
-  }
+    type: 'string',
+  },
 }
 
 export const handler: Handler<Options> = async () => {}

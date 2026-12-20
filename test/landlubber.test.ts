@@ -1,74 +1,84 @@
-import test from 'ava'
+import { test, type TestContext as NodeTestContext } from 'node:test'
 
 import {
   type DefaultContext,
   defaultMiddleware,
   landlubber,
-  type MiddlewareFunction
+  type MiddlewareFunction,
 } from 'landlubber'
 
-import * as assertCommand from './fixtures/assert-command.js'
-import * as defaultCommand from './fixtures/default-command.js'
-import type { TestContext } from './fixtures/test-context.js'
+import * as assertCommand from './fixtures/assert-command.ts'
+import * as defaultCommand from './fixtures/default-command.ts'
+import type { TestContext } from './fixtures/test-context.ts'
 
-test('command runs with default context', async (t) => {
+test('command runs with default context', async (t: NodeTestContext) => {
+  t.plan(1)
+
   const argv = await landlubber([defaultCommand], {
-    argv: ['', '', 'foo', 'bar']
+    argv: ['', '', 'foo', 'bar'],
   }).parse()
-  t.truthy(argv)
+  t.assert.ok(argv)
 })
 
-test('command runs with test context', async (t) => {
+test('command runs with test context', async (t: NodeTestContext) => {
+  t.plan(1)
+
   const testMiddleware: MiddlewareFunction = (argv) => {
     argv['t'] = t
   }
 
   await landlubber<TestContext>([assertCommand], {
     middleware: [testMiddleware],
-    argv: ['', '', 'assert', 'bar']
+    argv: ['', '', 'assert', 'bar'],
   }).parse()
 })
 
-test('runs multiple commands', async (t) => {
+test('runs multiple commands', async (t: NodeTestContext) => {
+  t.plan(1)
+
   const testMiddleware: MiddlewareFunction = (argv) => {
     argv['t'] = t
   }
 
   await landlubber<TestContext>([defaultCommand, assertCommand], {
     middleware: [testMiddleware],
-    argv: ['', '', 'foo', 'bar']
+    argv: ['', '', 'foo', 'bar'],
   }).parse()
 
   await landlubber<TestContext>([defaultCommand, assertCommand], {
     middleware: [testMiddleware],
-    argv: ['', '', 'assert', 'bar']
+    argv: ['', '', 'assert', 'bar'],
   }).parse()
 })
 
-test('logger is in default context', async (t) => {
+test('logger is in default context', async (t: NodeTestContext) => {
+  t.plan(2)
+
   const testMiddleware: MiddlewareFunction = (argv) => {
     argv['t'] = t
     argv['assertion'] = (context: Partial<DefaultContext>) => {
-      t.truthy(context.logger)
+      t.assert.ok(context.logger)
     }
   }
 
   await landlubber<TestContext>([assertCommand], {
     middleware: [...defaultMiddleware, testMiddleware],
-    argv: ['', '', 'assert', 'bar']
+    argv: ['', '', 'assert', 'bar'],
   }).parse()
 })
 
-test('logger is not in overridden context', async (t) => {
+test('logger is not in overridden context', async (t: NodeTestContext) => {
+  t.plan(2)
+
   const testMiddleware: MiddlewareFunction = (argv) => {
     argv['t'] = t
     argv['assertion'] = (context: Partial<DefaultContext>) => {
-      t.is(context.logger, undefined)
+      t.assert.strictEqual(context.logger, undefined)
     }
   }
 
   await landlubber<TestContext>([assertCommand], {
     middleware: [testMiddleware],
-    argv: ['', '', 'assert', 'bar']
+    argv: ['', '', 'assert', 'bar'],
   }).parse()
 })
