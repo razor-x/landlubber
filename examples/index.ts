@@ -1,4 +1,4 @@
-#!/usr/bin/env -S node --conditions=src
+#!/usr/bin/env -S node -C landlubber:src
 
 import landlubber from 'landlubber'
 
