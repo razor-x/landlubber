@@ -22,8 +22,8 @@ jobs:
           - macos-latest
           - windows-latest
         node:
-          - '18'
-          - '20'
+          - '24'
+          - '26'
         include:
           - os: ubuntu-latest
             os_name: Linux
@@ -33,30 +33,24 @@ jobs:
             os_name: Windows
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
       - name: Setup
-        uses: ./.github/actions/setup
+        uses: $/.github/actions/setup
         with:
           node_version: ${{ matrix.node }}
       - name: Test
         run: npm test
+      - name: Coverage
+        run: npm run report
   lint:
-    name: Lint (Node.js v${{ matrix.node }})
+    name: Lint
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    strategy:
-      fail-fast: false
-      matrix:
-        node:
-          - '18'
-          - '20'
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
       - name: Setup
-        uses: ./.github/actions/setup
-        with:
-          node_version: ${{ matrix.node }}
+        uses: $/.github/actions/setup
       - name: Lint
         run: npm run lint
   build:
@@ -75,8 +69,8 @@ jobs:
           - macos-latest
           - windows-latest
         node:
-          - '18'
-          - '20'
+          - '24'
+          - '26'
         include:
           - os: ubuntu-latest
             os_name: Linux
@@ -86,37 +80,19 @@ jobs:
             os_name: Windows
     steps:
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: ${{ matrix.node }}
       - name: Download artifact
-        uses: actions/download-artifact@v3
+        uses: actions/download-artifact@v8
         with:
           name: ${{ needs.build.outputs.artifact_name }}
           path: .
-      - name: Find packages
-        uses: tj-actions/glob@v17
-        id: packages
-        with:
-          files: '*.tgz'
-      - name: Create package.json
-        uses: DamianReeves/write-file-action@v1.2
-        with:
-          write-mode: overwrite
-          path: package.json
-          contents: |
-            {"type":"module"}
-      - name: Create index.js
-        uses: DamianReeves/write-file-action@v1.2
-        with:
-          write-mode: overwrite
-          path: index.js
-          contents: |
-            import 'landlubber'
       - name: Install
-        run: npm install --save ${{ steps.packages.outputs.paths }}
-      - name: Run
-        run: node index.js
+        shell: bash
+        run: npm install --no-save ./*.tgz
+      - name: Test import
+        run: node --input-type=module -e "import 'landlubber'"
   typecheck:
     name: Typecheck (Node.js v${{ matrix.node }})
     runs-on: ubuntu-latest
@@ -125,55 +101,14 @@ jobs:
       fail-fast: false
       matrix:
         node:
-          - '18'
-          - '20'
+          - '24'
+          - '26'
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
       - name: Setup
-        uses: ./.github/actions/setup
+        uses: $/.github/actions/setup
         with:
           node_version: ${{ matrix.node }}
       - name: Typecheck
         run: npm run typecheck
-  docs:
-    name: Docs
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v3
-      - name: Setup
-        uses: ./.github/actions/setup
-      - name: Docs
-        run: npm run docs
-  example:
-    name: Example (Node.js v${{ matrix.node }} on ${{ matrix.os_name }})
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    strategy:
-      fail-fast: false
-      matrix:
-        os:
-          - ubuntu-latest
-          - macos-latest
-          - windows-latest
-        node:
-          - '16'
-          - '18'
-        include:
-          - os: ubuntu-latest
-            os_name: Linux
-          - os: macos-latest
-            os_name: macOS
-          - os: windows-latest
-            os_name: Windows
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v3
-      - name: Setup
-        uses: ./.github/actions/setup
-        with:
-          node_version: ${{ matrix.node }}
-      - name: Example
-        run: npm run example adventure

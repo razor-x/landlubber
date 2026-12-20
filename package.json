@@ -1,4 +1,5 @@
 {
+  "$schema": "https://json.schemastore.org/package.json",
   "name": "landlubber",
   "version": "2.0.0",
   "description": "The quickest way to write commands for yargs without leaving the shore.",
@@ -7,9 +8,17 @@
   "types": "./index.d.ts",
   "exports": {
     ".": {
-      "import": "./index.js",
-      "types": "./index.d.ts"
+      "src": "./src/index.ts",
+      "types": "./index.d.ts",
+      "default": "./index.js"
     }
+  },
+  "imports": {
+    "#lib/*.js": {
+      "src": "./src/lib/*.ts",
+      "default": "./lib/*.js"
+    },
+    "#test/*.js": "./test/*.ts"
   },
   "module": "index.js",
   "sideEffects": false,
@@ -18,7 +27,10 @@
   ],
   "homepage": "https://github.com/razor-x/landlubber",
   "bugs": "https://github.com/razor-x/landlubber/issues",
-  "repository": "razor-x/landlubber",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/razor-x/landlubber.git"
+  },
   "license": "MIT",
   "author": {
     "name": "Evan Sosenko",
@@ -30,33 +42,44 @@
     "index.d.ts",
     "lib",
     "src",
+    "!test",
+    "!**/*.spec.ts",
     "!**/*.test.ts"
   ],
   "scripts": {
     "build": "npm run build:ts",
+    "prebuild": "node --conditions=src src/index.ts",
     "postbuild": "node ./index.js",
     "build:ts": "tsc --project tsconfig.build.json",
     "prebuild:ts": "del 'index.*' lib",
-    "postbuild:ts": "tsc-alias --project tsconfig.build.json",
     "typecheck": "tsc",
     "docs": "typedoc",
-    "test": "c8 ava",
-    "pretest": "tsx src/index.ts",
-    "test:update": "ava --update-snapshots",
-    "test:watch": "ava --watch",
-    "test:debug": "ava debug --break",
-    "lint": "eslint --ignore-path .gitignore .",
-    "prelint": "prettier --check --ignore-path .gitignore .",
+    "test": "node --conditions=src --test \"src/**/*.test.ts\" \"test/**/*.test.ts\"",
+    "test:update": "node --conditions=src --test --test-update-snapshots \"src/**/*.test.ts\" \"test/**/*.test.ts\"",
+    "test:watch": "node --conditions=src --test --watch \"src/**/*.test.ts\" \"test/**/*.test.ts\"",
+    "test:debug": "node --conditions=src --test --inspect-brk \"src/**/*.test.ts\" \"test/**/*.test.ts\"",
+    "lint": "eslint .",
+    "postlint": "prettier --check --ignore-path .gitignore .",
     "postversion": "git push --follow-tags",
-    "example": "tsx examples",
-    "example:inspect": "tsx --inspect examples",
-    "format": "eslint --ignore-path .gitignore --fix .",
-    "preformat": "prettier --write --ignore-path .gitignore .",
-    "report": "c8 report"
+    "example": "node --conditions=src examples/index.ts",
+    "example:inspect": "node --conditions=src --inspect examples/index.ts",
+    "format": "prettier --write --ignore-path .gitignore .",
+    "preformat": "eslint --fix .",
+    "report": "node --conditions=src --test --experimental-test-coverage --test-coverage-include=\"src/**/*.ts\" --test-coverage-exclude=\"**/*.test.ts\" --test-reporter=lcov \"src/**/*.test.ts\" \"test/**/*.test.ts\""
   },
   "engines": {
-    "node": ">=18.12.0",
-    "npm": ">= 9.0.0"
+    "node": ">=22.12.0",
+    "npm": ">=10.1.0"
+  },
+  "devEngines": {
+    "runtime": {
+      "name": "node",
+      "version": "^22.18.0 || ^24.11.0 || ^26.0.0"
+    },
+    "packageManager": {
+      "name": "npm",
+      "version": "^11.0.0"
+    }
   },
   "dependencies": {
     "@types/yargs": "^17.0.20",
@@ -65,20 +88,17 @@
     "yargs": "^17.6.2"
   },
   "devDependencies": {
-    "@types/node": "^20.8.10",
-    "ava": "^6.0.1",
-    "c8": "^8.0.0",
-    "del-cli": "^5.0.0",
-    "eslint": "^8.9.0",
-    "eslint-config-prettier": "^9.0.0",
-    "eslint-config-standard": "^17.1.0",
-    "eslint-config-standard-with-typescript": "^42.0.0",
-    "eslint-plugin-simple-import-sort": "^10.0.0",
-    "eslint-plugin-unused-imports": "^3.0.0",
+    "@types/node": "^26.6.12",
+    "del-cli": "^8.0.1",
+    "eslint": "^10.17.0",
+    "eslint-import-resolver-typescript": "^4.4.6",
+    "eslint-plugin-import-x": "^4.20.4",
+    "eslint-plugin-simple-import-sort": "^14.0.0",
+    "eslint-plugin-unused-imports": "^4.1.4",
+    "jiti": "^2.4.2",
+    "neostandard": "^0.14.2",
     "prettier": "^3.0.0",
-    "tsc-alias": "^1.8.2",
-    "typedoc": "^0.23.24",
-    "tsx": "^4.6.2",
-    "typescript": "^5.0.2"
+    "typedoc": "^0.28.20",
+    "typescript": "^6.0.3"
   }
 }

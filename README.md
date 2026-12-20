@@ -113,10 +113,11 @@ await landlubber(commands).parse()
 
 ### Quickstart
 
+Use the Node.js and npm versions in [Requirements](#requirements).
+
 ```
 $ git clone https://github.com/razor-x/landlubber.git
 $ cd landlubber
-$ nvm install
 $ npm install
 ```
 
@@ -147,20 +148,8 @@ $ git clone git@github.com:razor-x/landlubber.git
 
 ### Requirements
 
-You will need [Node.js] with [npm] and a [Node.js debugging] client.
-
-Be sure that all commands run under the correct Node version, e.g.,
-if using [nvm], install the correct version with
-
-```
-$ nvm install
-```
-
-Set the active version for each shell session with
-
-```
-$ nvm use
-```
+Use a version manager such as [mise] to select [Node.js] and [npm] versions
+that satisfy `devEngines` in [`package.json`](package.json).
 
 Install the development dependencies with
 
@@ -169,36 +158,63 @@ $ npm install
 ```
 
 [Node.js]: https://nodejs.org/
-[Node.js debugging]: https://nodejs.org/en/docs/guides/debugging-getting-started/
-[npm]: https://www.npmjs.com/
-[nvm]: https://github.com/creationix/nvm
+[mise]: https://mise.jdx.dev/
 
 ### Publishing
 
-Use the [`npm version`][npm-version] command to release a new version.
-This will push a new git tag which will trigger a GitHub action.
+New versions are created with [`npm version`][npm-version].
 
-Publishing may be triggered using a [workflow_dispatch on GitHub Actions].
+#### Automatic
 
+New versions are released automatically with [semantic-release]
+as long as commits follow the [Angular Commit Message Conventions].
+
+[Angular Commit Message Conventions]: https://semantic-release.gitbook.io/semantic-release/#commit-message-format
+[semantic-release]: https://semantic-release.gitbook.io/
+
+#### Manual
+
+Publish a new version by triggering a [version workflow_dispatch on GitHub Actions].
+The `version` input will be passed as the first argument to [npm-version].
+
+This may be done on the web or using the [GitHub CLI] with
+
+```
+$ gh workflow run version.yml --raw-field version=<version>
+```
+
+[GitHub CLI]: https://cli.github.com/
 [npm-version]: https://docs.npmjs.com/cli/version
-[workflow_dispatch on GitHub Actions]: https://github.com/razor-x/landlubber/actions?query=workflow%3Aversion
+[version workflow_dispatch on GitHub Actions]: https://github.com/razor-x/landlubber/actions?query=workflow%3Aversion
 
 ## GitHub Actions
 
-_GitHub Actions should already be configured: this section is for reference only._
+GitHub Actions dependencies are pinned in the [Actions lockfile].
 
-The following repository secrets must be set on [GitHub Actions]:
+[Actions lockfile]: https://docs.github.com/en/actions/how-tos/secure-your-work/lock-workflow-dependencies
 
-- `NPM_TOKEN`: npm token for installing and publishing packages.
+### npm Trusted Publishing
+
+In the package settings on npmjs.com, add a [GitHub Actions trusted publisher]
+with the GitHub owner and repository for your package, and set the workflow
+filename to `publish.yml`.
+
+For a new package, publish the first version locally so you can access its settings.
+
+[GitHub Actions trusted publisher]: https://docs.npmjs.com/trusted-publishers/
+
+### Secrets for Optional GitHub Actions
+
+The version, format, generate, and semantic-release GitHub actions
+require a user with write access to the repository.
+Set these additional secrets to enable the action:
+
 - `GH_TOKEN`: A personal access token for the user.
 - `GIT_USER_NAME`: The GitHub user's real name.
 - `GIT_USER_EMAIL`: The GitHub user's email.
 - `GPG_PRIVATE_KEY`: The GitHub user's [GPG private key].
 - `GPG_PASSPHRASE`: The GitHub user's GPG passphrase.
 
-These must be set manually.
-
-[GitHub Actions]: https://github.com/features/actions
 [GPG private key]: https://github.com/marketplace/actions/import-gpg#prerequisites
 
 ## Contributing
