@@ -1,7 +1,7 @@
 {
   "$schema": "https://json.schemastore.org/package.json",
   "name": "landlubber",
-  "version": "2.1.0",
+  "version": "2.1.1",
   "description": "The quickest way to write commands for yargs without leaving the shore.",
   "type": "module",
   "main": "index.js",
